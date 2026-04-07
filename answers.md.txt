@@ -1,0 +1,71 @@
+## Task 1 — Classify and Handle PII Fields
+
+* full_name → Direct PII → Drop
+  (Directly identifies a person)
+
+* email → Direct PII → Drop
+  (Personal unique identifier)
+
+* date_of_birth → Indirect PII → Mask
+  (Convert to age or age group)
+
+* zip_code → Indirect PII → Mask
+  (Keep only first few digits)
+
+* job_title → Indirect PII → Generalize
+  (Group into categories like IT, Healthcare)
+
+* diagnosis_notes → Sensitive Data → Pseudonymize
+  (Remove names and personal details from text)
+
+## Task 2 — Ethical Issues in API Script
+
+### Issue 1: API key exposed
+
+Problem:
+API key is written directly in code which is unsafe.
+
+Fix:
+
+```python
+import os
+
+API_KEY = os.getenv("API_KEY")
+```
+
+---
+
+### Issue 2: Too many API requests
+
+Problem:
+Loop runs 100 times without checking limits.
+
+Fix:
+
+```python
+import requests
+import os
+import time
+
+API_URL = "https://healthstats-api.example.com/records"
+API_KEY = os.getenv("API_KEY")
+
+records = []
+page = 1
+
+while True:
+    response = requests.get(API_URL, params={"page": page, "key": API_KEY})
+
+    if response.status_code != 200:
+        break
+
+    data = response.json()
+
+    if not data["results"]:
+        break
+
+    records.extend(data["results"])
+
+    page += 1
+    time.sleep(1)
+```
